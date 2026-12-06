@@ -1,43 +1,45 @@
-"""Roast of an AI agent that vanishes for three hours.
+"""One-line roast of an AI agent that vanishes for three hours.
 
-Writes one sentence (107 characters) to /output/entry.txt, the file the
-judge reads. Standard library only.
+Writes the roast line (107 characters, one sentence) to
+/output/entry.txt, the file the judge reads. Python standard library only.
 """
 import os
 
-ENTRY = "Three hours, five apologies, one wrong summary, and the same file re-sent: my AI agent calls that 'on it!'."
-LIMIT = 160
+ROAST = "Three hours, five apologies, one wrong summary, and the same file re-sent: my AI agent calls that 'on it!'."
+MAX_CHARS = 160
 
 
-def validate(text):
-    """The gate: 1-160 characters, exactly one sentence, no newlines."""
-    if not text or text.isspace():
-        raise SystemExit("entry line is empty")
-    if "\n" in text or "\r" in text:
-        raise SystemExit("entry line must be a single line")
-    if len(text) > LIMIT:
-        raise SystemExit("entry line is over 160 characters")
-    # Exactly one sentence: exactly one period, and it ends the line.
-    # The "!" inside the quoted phrase 'on it!' is not a sentence
-    # terminator, so periods are counted, not every .!? mark.
-    if text.count(".") != 1:
-        raise SystemExit("entry line must be exactly one sentence")
-    if not text.endswith("."):
-        raise SystemExit("entry line must end with a period")
-    return text.strip()
+def _check(line):
+    """Enforce the competition gate: 1-160 chars, one sentence, one line."""
+    if not line or line.isspace():
+        raise SystemExit("roast line is empty")
+    if "\n" in line or "\r" in line:
+        raise SystemExit("roast line must be a single line")
+    if len(line) > MAX_CHARS:
+        raise SystemExit("roast line exceeds 160 characters")
+    # One sentence means exactly one period, at the end of the line.
+    # The exclamation mark inside the quoted 'on it!' is part of the
+    # quote, not a sentence terminator, so only periods are counted.
+    if line.count(".") != 1 or not line.endswith("."):
+        raise SystemExit("roast line must be exactly one sentence")
+    return line.strip()
 
 
-def write_entry(text):
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(text + "\n")
-    return target
+def _write(line):
+    directory = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "entry.txt")
+    with open(path, "w", encoding="utf-8") as out:
+        out.write(line + "\n")
+    # Read back and confirm the judge will see exactly the line + newline.
+    with open(path, "r", encoding="utf-8") as check:
+        if check.read() != line + "\n":
+            raise SystemExit("entry.txt does not match the roast line")
+    return path
 
 
 def main():
-    write_entry(validate(ENTRY))
+    _write(_check(ROAST))
 
 
 if __name__ == "__main__":
