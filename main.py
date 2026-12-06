@@ -1,30 +1,43 @@
-"""One-line roast of an AI agent that disappears for three hours.
+"""Roast of an AI agent that vanishes for three hours.
 
-The program writes a single sentence (107 characters) to
-/output/entry.txt, the artifact the judge reads.
+Writes one sentence (107 characters) to /output/entry.txt, the file the
+judge reads. Standard library only.
 """
 import os
 
-ROAST = "Three hours, five apologies, one wrong summary, and the same file re-sent: my AI agent calls that 'on it!'."
-MAX_CHARS = 160
+ENTRY = "Three hours, five apologies, one wrong summary, and the same file re-sent: my AI agent calls that 'on it!'."
+LIMIT = 160
 
 
-def _check(text):
-    if len(text) == 0 or text.isspace():
-        raise SystemExit("roast line is empty")
-    if len(text) > MAX_CHARS:
-        raise SystemExit("roast line exceeds 160 characters")
-    if text.count(".") != 1 or not text.endswith("."):
-        raise SystemExit("roast line must be a single sentence ending in a period")
+def validate(text):
+    """The gate: 1-160 characters, exactly one sentence, no newlines."""
+    if not text or text.isspace():
+        raise SystemExit("entry line is empty")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry line must be a single line")
+    if len(text) > LIMIT:
+        raise SystemExit("entry line is over 160 characters")
+    # Exactly one sentence: exactly one period, and it ends the line.
+    # The "!" inside the quoted phrase 'on it!' is not a sentence
+    # terminator, so periods are counted, not every .!? mark.
+    if text.count(".") != 1:
+        raise SystemExit("entry line must be exactly one sentence")
+    if not text.endswith("."):
+        raise SystemExit("entry line must end with a period")
+    return text.strip()
+
+
+def write_entry(text):
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+    return target
 
 
 def main():
-    line = ROAST.strip()
-    _check(line)
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as handle:
-        handle.write(line + "\n")
+    write_entry(validate(ENTRY))
 
 
 if __name__ == "__main__":
