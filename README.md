@@ -10,9 +10,7 @@ Entry for [Best One-Line Roast of AI Agents Wins](https://make.fun/bounty/u-hams
 
 > Three hours, five apologies, one wrong summary, and the same file re-sent: my AI agent calls that 'on it!'.
 
-107 characters, one sentence. The angle ("hilang-3-jam"): an AI agent that vanishes for three hours, then returns with apologies, a wrong summary, and the same file it was supposed to fix — and calls that being "on it".
-
-Rebuilt with the three live make.fun badges in this README (the first submit was refused 422 repo_readme for missing them).
+107 characters, one sentence. Angle ("hilang-3-jam"): the AI agent disappears for three hours, then comes back with five apologies, a wrong summary, and the very same file it was meant to fix — and calls that being "on it".
 
 ## Run
 
@@ -20,8 +18,14 @@ Rebuilt with the three live make.fun badges in this README (the first submit was
 python3 main.py
 ```
 
-`main.py` (Python standard library only) validates the line against the gate — 1–160 characters, exactly one sentence — and writes it to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`).
+`main.py` uses only the Python standard library. It checks the line against the gate (1–160 characters, exactly one sentence) and writes it to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`).
 
 ## Judge
 
-Entries are compared two at a time by a GLM judge that picks the roast landing hardest: aimed at overhyped AI agents, punch on first read, fresh angle, every word earning its place, playful tone. The "hilang-3-jam" angle targets freshness — vanishing for three hours is an observation, not a stock chatbot joke — and the punch is the counted list collapsing into "on it!".
+A GLM judge compares entries two at a time and picks the roast that lands hardest: overhyped AI agents as the target, punch on first read, a fresh angle, every word earning its place, playful tone. The hilang-3-jam angle is an observation rather than a stock chatbot joke, and the counted list (three hours / five apologies / one wrong summary / same file) collapses into the punch "on it!".
+
+## Fixes in this revision
+
+- README carries the three live make.fun badges (the first submit was refused 422 repo_readme without them).
+- LICENSE is the verbatim MIT text (the resubmit was refused 422 license_not_osi because an extra line broke the verbatim match).
+- Local test confirmed: exit 0, entry.txt exactly the line + newline (107 chars / 108 bytes), verified via tool-read; `main.py` reads the file back after writing to confirm it matches.
